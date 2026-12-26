@@ -1,0 +1,20 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>रॉयल — Owner</title><link rel="stylesheet" href="style.css"></head><body>
+<header><h1>रॉयल</h1><p>Owner Dashboard</p></header>
+<main><div class="card"><input id="pin" type="password" placeholder="Owner PIN"><button id="go">Orders dekhein</button></div><div id="out"></div></main>
+<script src="config.js"></script>
+<script>
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const out = document.getElementById("out");
+document.getElementById("go").onclick = async () => {
+  if (!SHOP.scriptUrl) return out.textContent = "Pehle config.js mein scriptUrl daalein (SETUP.md dekhein)";
+  out.textContent = "Loading...";
+  try {
+    const r = await (await fetch(SHOP.scriptUrl, { method: "POST", body: JSON.stringify({ action: "list", pin: document.getElementById("pin").value }) })).json();
+    if (!r.ok) return out.textContent = r.error;
+    const total = r.orders.reduce((t, o) => t + o.total, 0);
+    out.innerHTML = `<div class="card"><b>Orders: ${r.orders.length} | Kul amount: ₹${total.toLocaleString("en-IN")}</b></div>` +
+      r.orders.reverse().map(o => `<div class="card"><b>${esc(o.name)}</b> (${esc(o.mobile)})<br>${esc(o.date)} | ${esc(o.id)}<br>${esc(o.items).replace(/\n/g, "<br>")}<br><b>₹${o.total}</b></div>`).join("");
+  } catch { out.textContent = "Connect nahi ho paya. URL aur internet check karein."; }
+};
+</script></body></html>
